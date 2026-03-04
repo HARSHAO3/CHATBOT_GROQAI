@@ -1,0 +1,33 @@
+import streamlit as st
+from groq import Groq
+
+
+client = Groq(api_key="give_ur_key")
+st.title("Kutty Varadhan")
+
+# Mode
+mode = st.selectbox("Choose Mode:", ["Accurate Mode", "Failure Mode"])
+
+# User input
+user_input = st.text_input("Ask your question:")
+
+if st.button("Submit"):
+
+    if mode == "Failure Mode":
+        system_prompt = "You are an educational chatbot, but intentionally give slightly incorrect or misleading answers."
+        temperature = 0.9
+    else:
+        system_prompt = "You are a highly accurate educational assistant. Give correct and clear explanations."
+        temperature = 0
+
+    response = client.chat.completions.create(
+        model="llama-3.1-8b-instant",
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_input}
+        ],
+        temperature=temperature
+    )
+
+    st.write("Bot Response:")
+    st.write(response.choices[0].message.content)
